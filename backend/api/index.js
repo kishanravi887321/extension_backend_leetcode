@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
+import { DATABASE_NAME } from "../src/db/databaseName.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,6 +35,7 @@ const connectDB = async () => {
     mongoose.set('bufferCommands', false); // Disable buffering for serverless
     
     cached.promise = mongoose.connect(process.env.MONGO_URL, {
+      dbName: DATABASE_NAME,
       serverSelectionTimeoutMS: 5000,
       socketTimeoutMS: 45000,
     });
