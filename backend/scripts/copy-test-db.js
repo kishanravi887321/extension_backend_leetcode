@@ -1,18 +1,16 @@
 import mongoose from 'mongoose';
-import { DATABASE_NAME } from '../src/db/databaseName.js';
 
-// Fill in both URLs, then run from backend with: node scripts/copy-test-db.js
-const SOURCE_MONGODB_URL = 'PASTE_SOURCE_MONGODB_URL_HERE';
-const DESTINATION_MONGODB_URL = 'PASTE_DESTINATION_MONGODB_URL_HERE';
-const SOURCE_DATABASE = 'test';
-const DESTINATION_DATABASE = DATABASE_NAME;
+// Set the cluster URL and database names, then run from backend with: node scripts/copy-test-db.js
+const MONGODB_URL = bfeadb
+const DESTINATION_DATABASE = 'Night__Wrap__Up__Production';
 const BATCH_SIZE = 100;
 
-if (
-  SOURCE_MONGODB_URL === 'PASTE_SOURCE_MONGODB_URL_HERE' ||
-  DESTINATION_MONGODB_URL === 'PASTE_DESTINATION_MONGODB_URL_HERE'
-) {
-  throw new Error('Replace both MongoDB URL placeholders before running this script.');
+if (MONGODB_URL === 'PASTE_MONGODB_URL_HERE') {
+  throw new Error('Replace the MongoDB URL placeholder before running this script.');
+}
+
+if (!SOURCE_DATABASE || !DESTINATION_DATABASE || SOURCE_DATABASE === DESTINATION_DATABASE) {
+  throw new Error('Set two different, non-empty source and destination database names.');
 }
 
 async function copyCollection(sourceDb, destinationDb, collectionInfo) {
@@ -62,19 +60,15 @@ async function copyCollection(sourceDb, destinationDb, collectionInfo) {
 }
 
 async function copyDatabase() {
-  let sourceConnection;
-  let destinationConnection;
+  let clusterConnection;
 
   try {
-    sourceConnection = await mongoose
-      .createConnection(SOURCE_MONGODB_URL, { dbName: SOURCE_DATABASE })
-      .asPromise();
-    destinationConnection = await mongoose
-      .createConnection(DESTINATION_MONGODB_URL, { dbName: DESTINATION_DATABASE })
+    clusterConnection = await mongoose
+      .createConnection(MONGODB_URL, { dbName: SOURCE_DATABASE })
       .asPromise();
 
-    const sourceDb = sourceConnection.db;
-    const destinationDb = destinationConnection.db;
+    const sourceDb = clusterConnection.db;
+    const destinationDb = clusterConnection.useDb(DESTINATION_DATABASE).db;
     const destinationCollections = await destinationDb
       .listCollections({}, { nameOnly: true })
       .toArray();
@@ -112,10 +106,7 @@ async function copyDatabase() {
 
     console.log('Database copy completed.');
   } finally {
-    await Promise.all([
-      sourceConnection?.close(),
-      destinationConnection?.close(),
-    ]);
+    await clusterConnection?.close();
   }
 }
 
