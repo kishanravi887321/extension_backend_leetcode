@@ -68,6 +68,15 @@ app.get("/",(req,res)=>{
     res.send("server  is running... ");
 });
 
+app.get("/server-secret", (req, res) => {
+  console.log("Private server route accessed successfully");
+
+  res.status(200).json({
+    message: "Server secret retrieved successfully",
+    key: "123456"
+  });
+});
+
 app.post("/brute-otp",(req,res)=>{
   const data ="11234"
 

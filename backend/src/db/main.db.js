@@ -3,19 +3,18 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import path from "path";
 import {fileURLToPath} from "url";
+import { DATABASE_NAME } from "./databaseName.js";
 
 const filename= fileURLToPath(import.meta.url);
 const dirname= path.dirname(filename);
 
+
+// console.log("DATABASE_NAME:", DATABASE_NAME); // Log the database name to verify it's being read correctly
 dotenv.config({path:path.resolve(dirname,"../../../.env")});
 
-// Replace the placeholder with your Atlas connection string
-const uri = process.env.MONGO_URL;
-
-console.log("MongoDB URI:", uri);
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URL);
+    await mongoose.connect(process.env.MONGO_URL, { dbName: DATABASE_NAME });
     console.log("MongoDB connected");
   } catch (error) {
     console.error("DB connection failed:", error.message);
